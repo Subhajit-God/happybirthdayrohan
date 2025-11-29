@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Rohan!</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+            overflow-x: hidden;
+            color: white;
+            text-align: center;
+        }
+
+        /* MAIN CARD */
+        .card {
+            margin: 80px auto;
+            width: 90%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.18);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 25px #ffffff66;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* GLITTER HEADING */
+        h1 {
+            font-size: 35px;
+            background: linear-gradient(90deg,#3106f3,#ff9900,#f30ae0);
+            background-size: 300%;
+            -webkit-background-clip: text;
+            color: transparent;
+            animation: glitter 3s infinite linear;
+        }
+        @keyframes glitter {
+            0% {background-position: 0%;}
+            100% {background-position: 300%;}
+        }
+
+        /* TYPE TEXT */
+        #typeText {
+            font-size: 18px;
+            min-height: 30px;
+        }
+
+        .btn {
+            margin-top: 15px;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            background: #fff;
+            color: #ff4e50;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* POPUP */
+        .popup {
+            position: fixed;
+            top: 0; left: 0;
+            height: 100vh; width: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+        .popup-box {
+            background: white;
+            color: black;
+            padding: 30px;
+            width: 80%;
+            max-width: 350px;
+            border-radius: 20px;
+            animation: pop 0.4s ease;
+        }
+        @keyframes pop {
+            from {transform: scale(0.5); opacity:0;}
+            to {transform: scale(1); opacity:1;}
+        }
+
+        /* BALLOONS */
+        .balloon {
+            position: absolute;
+            bottom: -150px;
+            width: 60px;
+            height: 80px;
+            border-radius: 50%;
+            animation: floatUp 8s infinite linear;
+        }
+        @keyframes floatUp {
+            from { transform: translateY(0); }
+            to { transform: translateY(-130vh); }
+        }
+
+        /* CONFETTI */
+        .confetti {
+            position: fixed;
+            top: -10px;
+            width: 10px;
+            height: 10px;
+            background: red;
+            opacity: 0.8;
+            animation: fall 3s linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* HEART RAIN */
+        .heart {
+            position: fixed;
+            top: -10px;
+            font-size: 25px;
+            animation: heartFall 4s linear infinite;
+        }
+        @keyframes heartFall {
+            to { transform: translateY(110vh); opacity: 0; }
+        }
+
+        /* CANDLES */
+        .candle {
+            position: fixed;
+            bottom: -50px;
+            width: 10px;
+            height: 50px;
+            background: #fffbe6;
+            border-radius: 5px;
+            animation: candleFloat 7s infinite linear;
+        }
+        @keyframes candleFloat {
+            to { transform: translateY(-120vh); }
+        }
+
+        /* FIREWORKS CANVAS */
+        canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* SLIDESHOW */
+        .slideshow {
+            width: 100%;
+            margin-top: 15px;
+        }
+        .slideshow img {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 0 10px #fff;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- FIREWORKS -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- BALLOONS -->
+    <div id="balloonContainer"></div>
+
+    <!-- CONFETTI -->
+    <div id="confettiContainer"></div>
+
+    <!-- HEART RAIN -->
+    <div id="heartContainer"></div>
+
+    <!-- CANDLES -->
+    <div id="candleContainer"></div>
+
+    <!-- MAIN CARD -->
+    <div class="card">
+
+        <h1>🎉 Happy Birthday, Rohan Palui! 🎂</h1>
+
+        <!-- SLIDESHOW -->
+        <div class="slideshow">
+            <img id="slideImg" src="https://ibb.co/Fkk7xhVf">
+        </div>
+
+        <!-- AUTO TYPE -->
+        <p id="typeText"></p>
+
+        <button class="btn" onclick="playMusic()">▶ Play</button>
+        <audio id="musicPlayer">
+            <source src="https://files.catbox.moe/5mqpnq.mp3" type="audio/mp3">
+        </audio>
+
+        <button class="btn" onclick="openPopup()">💖 Special Message</button>
+    </div>
+
+    <!-- POPUP -->
+    <div class="popup" id="popup">
+        <div class="popup-box">
+            <h2>💖 Dear Rohan 💖</h2>
+            <p>May your birthday be filled with joy, love, success & magical memories 🎂✨  
+               You are truly special — keep shining!</p>
+            <button class="btn" onclick="closePopup()">Close</button>
+        </div>
+    </div>
+
+<script>
+
+    /******************
+     AUTO TYPEWRITER
+    ******************/
+    const text = "Wishing you lots of happiness, success and good health.May your day be filled with joy, laughter and amazing moments.Enjoy your special day to the fullest! 🎂✨💙"
+    let i = 0;
+    function typeWriter() {
+        if (i < text.length) {
+            document.getElementById("typeText").innerHTML += text.charAt(i);
+            i++;
+            setTimeout(typeWriter, 50);
+        }
+    }
+    typeWriter();
+
+    /************
+     MUSIC
+    ************/
+    // REAL AUTOPLAY HACK (no click needed)
+window.addEventListener("load", () => {
+    const music = document.getElementById("musicPlayer");
+
+    // Start muted (allowed by browser)
+    music.volume = 0;
+    music.play().then(() => {
+        // After 1 sec, unmute smoothly
+        setTimeout(() => {
+            let v = 0;
+            const fadeIn = setInterval(() => {
+                if (v < 1) {
+                    v += 0.1;
+                    music.volume = v;
+                } else {
+                    clearInterval(fadeIn);
+                }
+            }, 150);
+        }, 800);
+    }).catch(() => {
+        // If blocked, fallback to click autoplay
+        const auto = () => {
+            music.play();
+            document.removeEventListener("click", auto);
+        };
+        document.addEventListener("click", auto);
+    });
+});
+    
+   /**************
+     POPUP
+    **************/
+    function openPopup() {
+        document.getElementById("popup").style.display = "flex";
+    }
+    function closePopup() {
+        document.getElementById("popup").style.display = "none";
+    }
+
+    /*************************
+     SLIDESHOW (ADD YOUR PHOTOS)
+    *************************/
+    const photos = [
+        "https://ibb.co/Fkk7xhVf"
+    ];
+    let p = 0;
+    setInterval(() => {
+        p = (p + 1) % photos.length;
+        document.getElementById("slideImg").src = photos[p];
+    }, 2500);
+
+    /******************
+     CONFETTI
+    ******************/
+    function createConfetti() {
+        for (let i = 0; i < 70; i++) {
+            let conf = document.createElement("div");
+            conf.classList.add("confetti");
+            conf.style.left = Math.random() * 100 + "vw";
+            conf.style.backgroundColor = randomColor();
+            conf.style.animationDuration = (2 + Math.random() * 3) + "s";
+            document.getElementById("confettiContainer").appendChild(conf);
+        }
+    }
+
+    function randomColor() {
+        const colors = ["#ff4e50", "#ffcc00", "#00e676", "#00b0ff", "#d500f9"];
+        return colors[Math.floor(Math.random() * colors.length)];
+    }
+    createConfetti();
+
+    /******************
+     BALLOONS
+    ******************/
+    function createBalloons() {
+        for (let i = 0; i < 12; i++) {
+            let balloon = document.createElement("div");
+            balloon.classList.add("balloon");
+            balloon.style.left = Math.random() * 90 + "vw";
+            balloon.style.backgroundColor = randomColor();
+            balloon.style.animationDuration = (6 + Math.random() * 4) + "s";
+            document.getElementById("balloonContainer").appendChild(balloon);
+        }
+    }
+    createBalloons();
+
+    /******************
+     HEART RAIN
+    ******************/
+    function createHearts() {
+        for (let i = 0; i < 40; i++) {
+            let h = document.createElement("div");
+            h.classList.add("heart");
+            h.innerHTML = "❤️";
+            h.style.left = Math.random() * 100 + "vw";
+            h.style.animationDuration = (3 + Math.random() * 2) + "s";
+            document.getElementById("heartContainer").appendChild(h);
+        }
+    }
+    createHearts();
+
+    /******************
+     FLOATING CANDLES
+    ******************/
+    function createCandles() {
+        for (let i = 0; i < 20; i++) {
+            let c = document.createElement("div");
+            c.classList.add("candle");
+            c.style.left = Math.random() * 100 + "vw";
+            c.style.animationDuration = (5 + Math.random() * 3) + "s";
+            document.getElementById("candleContainer").appendChild(c);
+        }
+    }
+    createCandles();
+
+
+    /******************
+     FIREWORKS
+    ******************/
+    const canvas = document.getElementById("fireworksCanvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+
+    class Firework {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = canvas.height;
+            this.tx = Math.random() * canvas.width;
+            this.ty = Math.random() * canvas.height / 2;
+            this.history = [];
+            this.angle = Math.atan2(this.ty - this.y, this.tx - this.x);
+            this.speed = 5;
+            this.boom = false;
+        }
+        update() {
+            if (!this.boom) {
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed;
+                if (Math.hypot(this.tx - this.x, this.ty - this.y) < 10) {
+                    this.boom = true;
+                }
+            }
+        }
+        draw() {
+            ctx.fillStyle = "blue";
+            ctx.fillRect(this.x, this.y, 4, 4);
+        }
+    }
+
+    const fireworks = [];
+    function loop() {
+        ctx.fillStyle = "rgba(0,0,0,0.2)";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+
+        if (Math.random() < 0.05) fireworks.push(new Firework());
+
+        fireworks.forEach((f, index) => {
+            f.update();
+            f.draw();
+            if (f.boom) fireworks.splice(index, 1);
+        });
+
+        requestAnimationFrame(loop);
+    }
+    loop();
+
+</script>
+
+</body>
+</html>
